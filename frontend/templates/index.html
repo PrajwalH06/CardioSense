@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardioSense — AI Heart Attack Risk Predictor</title>
+  <meta name="description" content="Predict heart attack risk using AI-powered ECG signal processing and clinical data analysis." />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="navbar-brand">
+      <span class="logo-icon">♥</span>
+      CardioSense
+    </a>
+    <div class="nav-links">
+      <a href="#predict" class="active" id="nav-predict">Predict</a>
+      <a href="#about" id="nav-about">About</a>
+    </div>
+  </nav>
+
+  <!-- ── Hero ── -->
+  <div class="container">
+    <section class="hero" id="hero">
+      <div class="hero-badge"><span class="dot"></span> AI-Powered Cardiac Analysis</div>
+      <h1>Heart Attack Risk<br/>Prediction Engine</h1>
+      <p>Enter clinical parameters to receive an instant, AI-driven assessment of cardiac risk powered by logistic regression on validated medical datasets.</p>
+      <canvas class="ecg-strip" id="ecgCanvas"></canvas>
+    </section>
+
+    <!-- ── Stats ── -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="card stat-card">
+        <div class="stat-icon cyan">🫀</div>
+        <div class="stat-info"><span class="stat-value" id="statModelStatus">—</span><span class="stat-label">Model Status</span></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon emerald">📊</div>
+        <div class="stat-info"><span class="stat-value" id="statFeatures">—</span><span class="stat-label">Features</span></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon amber">⚡</div>
+        <div class="stat-info"><span class="stat-value">&lt;100ms</span><span class="stat-label">Inference</span></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon rose">🛡️</div>
+        <div class="stat-info"><span class="stat-value">Local</span><span class="stat-label">Data Privacy</span></div>
+      </div>
+    </div>
+
+    <!-- ── Prediction Form ── -->
+    <section class="section" id="predict">
+      <h2 class="section-title">Clinical Assessment</h2>
+      <p class="section-subtitle">Enter patient clinical parameters for AI risk analysis.</p>
+
+      <form id="predictionForm" class="card" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="age">Age (years)</label>
+            <input type="number" id="age" name="age" placeholder="e.g. 55" min="1" max="120" required />
+          </div>
+          <div class="form-group">
+            <label for="anaemia">Anaemia</label>
+            <select id="anaemia" name="anaemia" required>
+              <option value="">Select…</option>
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="creatinine_phosphokinase">CPK Enzyme (mcg/L)</label>
+            <input type="number" id="creatinine_phosphokinase" name="creatinine_phosphokinase" placeholder="e.g. 580" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="diabetes">Diabetes</label>
+            <select id="diabetes" name="diabetes" required>
+              <option value="">Select…</option>
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ejection_fraction">Ejection Fraction (%)</label>
+            <input type="number" id="ejection_fraction" name="ejection_fraction" placeholder="e.g. 38" min="0" max="100" required />
+          </div>
+          <div class="form-group">
+            <label for="high_blood_pressure">High Blood Pressure</label>
+            <select id="high_blood_pressure" name="high_blood_pressure" required>
+              <option value="">Select…</option>
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="platelets">Platelets (kiloplatelets/mL)</label>
+            <input type="number" id="platelets" name="platelets" placeholder="e.g. 265000" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="serum_creatinine">Serum Creatinine (mg/dL)</label>
+            <input type="number" id="serum_creatinine" name="serum_creatinine" placeholder="e.g. 1.9" min="0" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="serum_sodium">Serum Sodium (mEq/L)</label>
+            <input type="number" id="serum_sodium" name="serum_sodium" placeholder="e.g. 130" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="sex">Sex</label>
+            <select id="sex" name="sex" required>
+              <option value="">Select…</option>
+              <option value="0">Female</option>
+              <option value="1">Male</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="smoking">Smoking</label>
+            <select id="smoking" name="smoking" required>
+              <option value="">Select…</option>
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="time">Follow-up Period (days)</label>
+            <input type="number" id="time" name="time" placeholder="e.g. 4" min="0" required />
+          </div>
+        </div>
+
+        <div class="text-center mt-3 gap-row">
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <span id="btnText">Analyze Risk</span>
+            <div class="spinner" id="btnSpinner" style="display:none;"></div>
+          </button>
+          <button type="button" class="btn btn-outline" id="sampleBtn">Load Sample</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── Results ── -->
+    <section class="result-panel" id="resultPanel">
+      <h2 class="section-title text-center">Risk Assessment</h2>
+      <p class="section-subtitle text-center">AI-generated cardiac risk profile.</p>
+
+      <div class="card text-center">
+        <div class="risk-gauge" id="riskGauge">
+          <canvas id="gaugeCanvas" width="200" height="200"></canvas>
+          <div class="gauge-label">
+            <span class="gauge-value" id="gaugeValue">—</span>
+            <span class="gauge-text">Risk Score</span>
+          </div>
+        </div>
+        <div id="riskBadge" class="risk-level-badge low" style="margin:0 auto;">● Low Risk</div>
+
+        <div class="features-grid" id="featuresList"></div>
+      </div>
+    </section>
+
+    <!-- ── About ── -->
+    <section class="section" id="about">
+      <h2 class="section-title">About CardioSense</h2>
+      <p class="section-subtitle">How the prediction engine works.</p>
+      <div class="card">
+        <p style="color:var(--text-secondary);line-height:1.8;">
+          CardioSense uses a <strong style="color:var(--accent-cyan);">Logistic Regression</strong> model trained on the
+          <strong style="color:var(--accent-cyan);">Heart Failure Clinical Records</strong> dataset (299 patients, 12 clinical features).
+          The model evaluates risk factors including ejection fraction, serum creatinine, age, and follow-up time to compute
+          a probability of cardiac mortality. All processing is performed locally — your data never leaves your machine.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <p>CardioSense &copy; 2026 — AI Heart Attack Risk Predictor &middot; Built with Flask &amp; Scikit-learn</p>
+  </footer>
+
+  <script src="/static/js/ecg.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

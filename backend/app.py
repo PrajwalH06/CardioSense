@@ -1,11 +1,16 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template, send_from_directory
 from flask_cors import CORS
 import numpy as np
 import neurokit2 as nk
 import os
 from clinical_model import ClinicalHeartPredictor
 
-app = Flask(__name__)
+# Resolve paths to the frontend directory
+FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
+TEMPLATE_DIR = os.path.join(FRONTEND_DIR, 'templates')
+STATIC_DIR = os.path.join(FRONTEND_DIR, 'static')
+
+app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR)
 CORS(app) # Enable CORS for all routes
 
 # Initialize the predictor
@@ -21,9 +26,13 @@ else:
 
 @app.route('/')
 def home():
+    return render_template('index.html')
+
+@app.route('/api/status')
+def api_status():
     return jsonify({
         "message": "CardioSense Backend is running!",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "model_loaded": predictor.is_trained
     })
 

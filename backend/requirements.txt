@@ -4,3 +4,4 @@ NeuroKit2
 scikit-learn
 pandas
 numpy
+joblib

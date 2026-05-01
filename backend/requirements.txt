@@ -1,0 +1,6 @@
+Flask
+Flask-Cors
+NeuroKit2
+scikit-learn
+pandas
+numpy

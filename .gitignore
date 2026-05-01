@@ -1,0 +1,25 @@
+# Environments
+venv/
+.venv/
+env/
+__pycache__/
+.env
+
+# Node
+node_modules/
+package-lock.json
+npm-debug.log
+
+# Datasets
+*.csv
+backend/data/*.csv
+!backend/data/readme.txt
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# MacOS
+.DS_Store
